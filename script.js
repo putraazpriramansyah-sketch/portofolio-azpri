@@ -548,7 +548,7 @@ function createParticle(x, y) {
     if (now - lastParticleTime < (coarsePointer ? 90 : 25) || liveParticles >= 24) return;
     lastParticleTime = now;
 
-    if (reducedMotionPref) return;
+    if (reducedMotionPref || coarsePointer) return;
 
     const particle = document.createElement("span");
     particle.className = "cursor-particle";
