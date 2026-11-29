@@ -28,6 +28,41 @@
   function resize() { d = Math.min(devicePixelRatio || 1, mob.matches ? 1 : 1.5); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); build(); }
   function theme() { const t = root.getAttribute('data-theme') || 'night'; if (t !== mode) { mode = t; build(); cv.style.opacity = 0; requestAnimationFrame(() => cv.style.opacity = 1); } }
   function col(a) { return mode === 'night' ? 'rgba(214,228,255,' + a + ')' : mode === 'light' ? 'rgba(255,255,255,' + a + ')' : 'rgba(255,196,128,' + a + ')'; }
+  /* ---- Rasi zodiak (night): 12 rasi tersebar dari atas sampai bawah halaman (parallax scroll). Scorpio & Aries paling terang. ---- */
+  const ZD = [
+    ['Aries', .74, 1, [[8,70],[40,46],[56,38],[88,24]], [[0,1],[1,2],[2,3]]],
+    ['Scorpio', .14, 1, [[86,12],[76,18],[70,30],[62,40],[56,52],[52,64],[46,74],[38,82],[28,80],[22,70],[24,60],[96,26],[88,36]], [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[1,11],[2,12]]],
+    ['Taurus', .68, 0, [[10,60],[28,48],[40,60],[52,50],[64,40],[96,12],[90,70]], [[0,1],[1,2],[2,3],[3,4],[4,5],[3,6]]],
+    ['Gemini', .1, 0, [[20,10],[34,6],[24,30],[38,34],[26,54],[40,60],[14,82],[46,84]], [[0,2],[2,4],[4,6],[1,3],[3,5],[5,7],[2,3]]],
+    ['Cancer', .7, 0, [[50,50],[30,20],[78,16],[22,82],[84,74]], [[0,1],[0,2],[0,3],[0,4]]],
+    ['Leo', .12, 0, [[22,74],[26,54],[24,34],[34,18],[48,14],[50,30],[60,52],[86,62],[70,74]], [[0,1],[1,2],[2,3],[3,4],[4,5],[5,1],[1,6],[6,7],[7,8],[8,6]]],
+    ['Virgo', .66, 0, [[14,24],[36,32],[52,46],[74,36],[90,22],[60,70],[38,84],[78,88]], [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[5,7]]],
+    ['Libra', .1, 0, [[50,10],[16,46],[84,46],[34,86],[72,88]], [[0,1],[0,2],[1,3],[2,4],[3,4]]],
+    ['Sagittarius', .7, 0, [[30,40],[44,30],[58,34],[70,48],[62,64],[44,66],[34,56],[80,30],[22,22]], [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[2,7],[0,8]]],
+    ['Capricorn', .12, 0, [[10,24],[34,16],[66,32],[90,48],[70,70],[44,66],[24,50]], [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]]],
+    ['Aquarius', .66, 0, [[10,30],[28,22],[44,34],[58,26],[74,38],[90,30],[40,60],[56,70],[70,82]], [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,8]]],
+    ['Pisces', .1, 0, [[10,30],[24,22],[38,34],[30,46],[50,56],[66,66],[80,52],[92,40],[86,28]], [[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6],[6,7],[7,8],[8,6]]]
+  ];
+  let docH = 0, docT = 0;
+  function rasi(now, px, py) {
+    if (now - docT > 1500) { docT = now; docH = Math.max(document.documentElement.scrollHeight, H + 1); }
+    const k = .5, step = Math.max(150, (k * (docH - H) - .35 * H) / 11), sz = mob.matches ? 130 : 220, y0 = scrollY * k;
+    ctx.textAlign = 'center'; ctx.font = '500 ' + (mob.matches ? 9 : 10) + 'px Poppins, sans-serif'; if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+    ZD.forEach((z, i) => {
+      const hi = z[2], S = sz * (hi ? 1.25 : 1), cx = z[1] * W - S / 2 + (-px * 6), cy = H * .9 + (i === 1 ? .7 : i) * step - y0 + (-py * 5) - S * .3;
+      if (cy < -S - 40 || cy > H + 40) return;
+      const mid = Math.max(.35, 1 - Math.abs(cy + S * .3 - H / 2) / (H * .8)), lit = (hi ? 1.25 : .85) * mid, pts = z[3].map(q => [cx + q[0] / 100 * S, cy + q[1] / 100 * S * .8]);
+      ctx.lineWidth = hi ? 1.3 : .9; ctx.strokeStyle = col(Math.min(.8, (hi ? .5 : .3) * lit));
+      ctx.beginPath(); z[4].forEach(l => { ctx.moveTo(pts[l[0]][0], pts[l[0]][1]); ctx.lineTo(pts[l[1]][0], pts[l[1]][1]); }); ctx.stroke();
+      pts.forEach((q, j) => {
+        const big = hi && (j === 3 && z[0] === 'Scorpio' || j === 0 && z[0] === 'Aries'), tw = .8 + .2 * Math.sin(now / 700 + i * 2 + j), r = (hi ? 2.5 : 1.7) * (big ? 1.7 : 1), a = Math.min(1, (hi ? 1 : .85) * mid * tw), g = r * (hi ? 10 : 6.5) * (big ? 1.6 : 1);
+        ctx.globalAlpha = a * (hi ? .8 : .45); ctx.drawImage(sprite(big ? (z[0] === 'Scorpio' ? '255,170,130' : '255,226,160') : '214,228,255'), q[0] - g, q[1] - g, g * 2, g * 2);
+        ctx.globalAlpha = a; ctx.fillStyle = col(1); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+      });
+      ctx.fillStyle = col((hi ? .9 : .55) * mid); ctx.fillText(z[0].toUpperCase(), cx + S * .5, cy + S * .8 + 16);
+    });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.textAlign = 'start';
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame); if (now - last < (mob.matches ? 33 : 20)) return;
     const dt = Math.min(.06, (now - last) / 1000); last = now; ctx.clearRect(0, 0, W, H);
@@ -55,6 +90,7 @@
         const rgb = mode === 'sunset' ? (p.hot ? '255,150,90' : '255,206,140') : '255,255,255'; ctx.globalAlpha = Math.min(1, a * 1.1); ctx.drawImage(sprite(rgb), x - p.r * 4, y - p.r * 4, p.r * 8, p.r * 8); ctx.globalAlpha = 1;
       }
     }
+    if (mode === 'night') rasi(now, px, py);
     if (mode === 'night') { /* garis rasi dari kursor ke bintang terdekat */
       near.sort((a, b) => a[2] - b[2]); const m = near.slice(0, 6); ctx.lineWidth = .7;
       m.forEach(n => { ctx.strokeStyle = col(.32 * (1 - Math.sqrt(n[2]) / 150)); ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(n[0], n[1]); ctx.stroke(); });

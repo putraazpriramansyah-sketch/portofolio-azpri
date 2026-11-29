@@ -33,6 +33,12 @@
     pause() { note(659.25, 0, .14, .035); note(440, .07, .18, .03); },
     send() { [523.25, 659.25, 783.99].forEach((f, i) => note(f, i * .08, .3, .04)); },
     err() { note(220, 0, .22, .045, 'triangle'); },
+    unlock() { note(1500, 0, .05, .028); note(1900, .07, .05, .024); note(392, .16, .14, .03, 'triangle'); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, .26 + i * .07, .6, .034 - i * .003)); },
+    reveal() { [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => note(f, i * .06, .4, .026)); },
+    type() { note(1800 + Math.random() * 500, 0, .03, .011); },
+    appear() { note(880, 0, .3, .03); note(1318.5, .1, .5, .025); note(1760, .2, .6, .015); },
+    tap(i) { note(600 + (i || 1) * 140, 0, .06, .02); },
+    lock() { note(587.33, 0, .12, .03, 'triangle'); note(392, .09, .2, .03, 'triangle'); note(1500, .26, .04, .02); },
     bh() { note(65, 0, .9, .09, 'sine', 48); note(130, .05, .7, .03, 'sine', 90); },
     theme(m) {
       if (m === 'light') { note(784, 0, .3, .04); note(1046.5, .09, .4, .035); note(1318.5, .18, .5, .02); }
@@ -58,9 +64,21 @@
     ['#guestbook-submit', () => ['send']]
   ];
   let pendingTheme = 0;
+  /* sisanya: SEMUA elemen yang bisa diklik otomatis dapat bunyi (link, tombol, label, role=button, atau yang kursornya pointer) */
+  let lastGen = 0;
+  function clickable(t) {
+    let c = t.closest('a[href],button,summary,[role="button"],[role="tab"],[role="link"],label,select,input[type="checkbox"],input[type="radio"],[onclick],[data-sfx]');
+    if (c) return c.matches(':disabled,[aria-disabled="true"]') ? null : c;
+    for (let n = t, i = 0; n && n !== document.body && i < 6; n = n.parentElement, i++) { if (getComputedStyle(n).cursor === 'pointer') return n; }
+    return null;
+  }
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target; if (!t) return;
+    const ov = t.closest('[data-sfx]'); if (ov) { if (ov.dataset.sfx !== 'none') play(ov.dataset.sfx); return; }
     for (const [sel, fn] of map) { const el = t.closest(sel); if (el) { const r = fn(el); if (r) play(r[0], r[1]); return; } }
+    const c = clickable(t); if (!c || t.closest('input[type="text"],input[type="email"],input[type="password"],textarea')) return;
+    const now = performance.now(); if (now - lastGen < 60) return; lastGen = now;
+    play(c.matches('a[target="_blank"],a[href^="http"]') ? 'nav' : c.matches('label,input,select') ? 'tick' : 'soft');
   }, true);
   new MutationObserver(() => { if (pendingTheme && Date.now() - pendingTheme < 2500) { pendingTheme = 0; play('theme', document.documentElement.getAttribute('data-theme')); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
