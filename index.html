@@ -16,9 +16,13 @@
     <meta name="theme-color" content="#050d17">
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=21">
-    <link rel="stylesheet" href="theme.css?v=21">
+    <link rel="stylesheet" href="style.css?v=22">
+    <link rel="stylesheet" href="theme.css?v=22">
+    <link rel="stylesheet" href="gallery.css?v=23">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <noscript><style>#loader{display:none!important}body.loading{overflow:auto!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
@@ -115,8 +119,8 @@
     <!-- ABOUT ME ASLI -->
     <div class="about-container">
         <div class="about-img" data-aos="fade-up-right" data-aos-duration="900">
-            <img src="Photo/myfoto.jpeg"
-                 alt="Foto Gweh">
+            <img src="Photo/web/myfoto.webp" width="608" height="640"
+                 alt="Foto Gweh" loading="lazy" decoding="async">
         </div>
 
         <div class="about-text" data-aos="fade-up" data-aos-duration="900">
@@ -232,99 +236,104 @@
                     dan menikmati persaingan di Land of Dawn.
                 </p>
 
-                <!-- ASTROPHOTOGRAPHY -->
-               
-            <div class="astro-gallery">
-                <div class="astro-gallery-header">
-                    <div>
-                        <p class="section-label">CAPTURED BY GuideFs</p>
-                        <h3>Astro<span>photography</span></h3>
-                        <p>Moments beneath the night sky.</p>
-                    </div>
-
-                    <div class="astro-controls">
-                        <button class="astro-arrow" id="astro-prev" aria-label="Foto sebelumnya">
-                            &#8592;
-                        </button>
-                        <button class="astro-arrow" id="astro-next" aria-label="Foto berikutnya">
-                            &#8594;
-                        </button>
-                    </div>
-                </div>
-
-                <div class="astro-track" id="astro-track">
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 12.57.00 (2).jpeg" alt="Astrophotography 1" loading="lazy" decoding="async">
-                        <span>01 / MILKYWAY</span>
-                    </div>
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 12.57.00.jpeg" alt="Astrophotography 2" loading="lazy" decoding="async">
-                        <span>02 / NIGHT SKY</span>
-                    </div>
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 12.56.59 (1).jpeg" alt="Astrophotography 3" loading="lazy" decoding="async">
-                        <span>03 / NIGHT SKY</span>
-                    </div>
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 12.57.00 (1).jpeg" alt="Astrophotography 4" loading="lazy" decoding="async">
-                        <span>04 / NIGHT SKY</span>
-                    </div>
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 13.02.52.jpeg" alt="Astrophotography 5" loading="lazy" decoding="async">
-                        <span>05 / NIGHT SKY</span>
-                    </div>
-                    <div class="astro-card">
-                        <img src="Photo/WhatsApp Image 2026-10-26 at 12.56.59.jpeg" alt="Astrophotography 6" loading="lazy" decoding="async">
-                        <span>JAN DIBACA MAH</span>
-                    </div>
-                </div>
-
-                <p class="astro-hint">← Geser untuk melihat foto lainnya →</p>
             </div>
 
+            <!-- ASTROPHOTOGRAPHY: pinned section + horizontal scroll + parallax (logika di gallery.js, gaya di gallery.css).
+                 Tanpa JS / reduced-motion / layar pendek => otomatis jadi carousel geser biasa (scroll-snap). -->
+            <div class="ap" id="ap">
+                <div class="ap-stage">
+                    <div class="ap-bgword" aria-hidden="true">NIGHT SKY</div>
 
+                    <div class="astro-gallery-header ap-head">
+                        <div>
+                            <p class="section-label">CAPTURED BY GuideFs</p>
+                            <h3>Astro<span>photography</span></h3>
+                            <p>Moments beneath the night sky.</p>
+                        </div>
 
-<div class="ml-gallery">
-    <div class="astro-gallery-header">
-        <div>
-            <p class="section-label">EMEL</p>
-            <h3>Mobile <span>Legends</span></h3>
-            <p>My journey on the Land of Dawn.</p>
-        </div>
+                        <div class="astro-controls">
+                            <span class="ap-count" aria-live="polite"><b id="ap-cur">01</b><i>/</i>06</span>
+                            <button class="astro-arrow" id="astro-prev" type="button" aria-label="Foto sebelumnya">&#8592;</button>
+                            <button class="astro-arrow" id="astro-next" type="button" aria-label="Foto berikutnya">&#8594;</button>
+                        </div>
+                    </div>
 
-        <div class="astro-controls">
-            <button class="astro-arrow" id="ml-prev" aria-label="Foto sebelumnya">
-                &#8592;
-            </button>
-            <button class="astro-arrow" id="ml-next" aria-label="Foto berikutnya">
-                &#8594;
-            </button>
-        </div>
-    </div>
+                    <div class="ap-rail" id="ap-rail">
+                        <figure class="ap-card" style="--ar:.797" data-full="Photo/WhatsApp Image 2026-10-26 at 12.57.00 (2).jpeg" role="button" tabindex="0" aria-label="Perbesar foto: 01 / MILKYWAY">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-01.webp" width="956" height="1200" alt="Astrophotography 1" decoding="async" draggable="false"><figcaption>01 / MILKYWAY</figcaption></div>
+                        </figure>
+                        <figure class="ap-card" style="--ar:.828" data-full="Photo/WhatsApp Image 2026-10-26 at 12.57.00.jpeg" role="button" tabindex="0" aria-label="Perbesar foto: 02 / NIGHT SKY">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-02.webp" width="994" height="1200" alt="Astrophotography 2" decoding="async" draggable="false"><figcaption>02 / NIGHT SKY</figcaption></div>
+                        </figure>
+                        <figure class="ap-card" style="--ar:.799" data-full="Photo/WhatsApp Image 2026-10-26 at 12.56.59 (1).jpeg" role="button" tabindex="0" aria-label="Perbesar foto: 03 / NIGHT SKY">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-03.webp" width="959" height="1200" alt="Astrophotography 3" decoding="async" draggable="false"><figcaption>03 / NIGHT SKY</figcaption></div>
+                        </figure>
+                        <figure class="ap-card" style="--ar:.751" data-full="Photo/WhatsApp Image 2026-10-26 at 12.57.00 (1).jpeg" role="button" tabindex="0" aria-label="Perbesar foto: 04 / NIGHT SKY">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-04.webp" width="901" height="1200" alt="Astrophotography 4" decoding="async" draggable="false"><figcaption>04 / NIGHT SKY</figcaption></div>
+                        </figure>
+                        <figure class="ap-card" style="--ar:1.332" data-full="Photo/WhatsApp Image 2026-10-26 at 13.02.52.jpeg" role="button" tabindex="0" aria-label="Perbesar foto: 05 / NIGHT SKY">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-05.webp" width="1200" height="901" alt="Astrophotography 5" decoding="async" draggable="false"><figcaption>05 / NIGHT SKY</figcaption></div>
+                        </figure>
+                        <figure class="ap-card" style="--ar:.751" data-full="Photo/WhatsApp Image 2026-10-26 at 12.56.59.jpeg" role="button" tabindex="0" aria-label="Perbesar foto: JAN DIBACA MAH">
+                            <div class="ap-frame"><img src="Photo/thumbs/astro-06.webp" width="901" height="1200" alt="Astrophotography 6" decoding="async" draggable="false"><figcaption>JAN DIBACA MAH</figcaption></div>
+                        </figure>
+                    </div>
 
-    <div class="astro-track" id="ml-track">
-        <div class="astro-card">
-            <img src="Photo/imo.jpeg" alt="Mobile Legends 1" loading="lazy" decoding="async">
-            <span>IMO hanyalah angka</span>
-        </div>
-        <div class="astro-card">
-            <img src="Photo/friend imo.jpeg" alt="Mobile Legends 2" loading="lazy" decoding="async">
-            <span>TIM RENDI GANTENG</span>
-        </div>
-        <div class="astro-card">
-            <img src="Photo/friend imo2.jpeg" alt="Mobile Legends 3" loading="lazy" decoding="async">
-            <span>CLASSMEET ERA</span>
-        </div>
-        <div class="astro-card">
-            <img src="Photo/fnny.jpeg" alt="Mobile Legends 4" loading="lazy" decoding="async">
-            <span>FANNY BUNTAU</span>
-        </div>
-    </div>
+                    <div class="ap-foot">
+                        <div class="ap-bar" aria-hidden="true"><i></i></div>
+                        <p class="astro-hint"><span class="hint-pin">Scroll ke bawah, foto bergeser ke samping ↓</span><span class="hint-swipe">← Geser untuk melihat foto lainnya →</span></p>
+                    </div>
+                </div>
+            </div>
 
-    <p class="astro-hint">← Geser untuk melihat foto lainnya →</p>
-</div>
-</div>
-</section>
+            <!-- MOBILE LEGENDS: tumpukan kartu 3:4 (tap kartu teratas = ganti foto, tahan = foto penuh, seret/swipe = lempar). Logika di gallery.js -->
+            <div class="section-container ml-wrap" data-aos="fade-up">
+                <div class="ml-gallery" id="ml">
+                    <div class="ml-stage">
+                        <div class="astro-gallery-header ml-head">
+                            <div>
+                                <p class="section-label">EMEL</p>
+                                <h3>Mobile <span>Legends</span></h3>
+                                <p>My journey on the Land of Dawn.</p>
+                            </div>
+                        </div>
+
+                        <div class="ml-deck" id="ml-deck" tabindex="0" role="group" aria-roledescription="tumpukan foto" aria-label="Foto Mobile Legends. Tap kartu untuk ganti foto, tahan untuk foto penuh, atau pakai panah kiri kanan. Enter membuka foto penuh.">
+                            <figure class="ml-card" data-full="Photo/imo.jpeg" role="button" tabindex="0" aria-label="Foto penuh (tahan): IMO hanyalah angka">
+                                <div class="ml-frame"><img src="Photo/thumbs/ml-01.webp" width="457" height="610" alt="Mobile Legends 1" loading="lazy" decoding="async" draggable="false"><figcaption>IMO hanyalah angka</figcaption></div>
+                            </figure>
+                            <figure class="ml-card" data-full="Photo/friend imo.jpeg" role="button" tabindex="-1" aria-label="Foto penuh (tahan): TIM RENDI GANTENG">
+                                <div class="ml-frame"><img src="Photo/thumbs/ml-02.webp" width="780" height="1040" alt="Mobile Legends 2" loading="lazy" decoding="async" draggable="false"><figcaption>TIM RENDI GANTENG</figcaption></div>
+                            </figure>
+                            <figure class="ml-card" data-full="Photo/friend imo2.jpeg" role="button" tabindex="-1" aria-label="Foto penuh (tahan): CLASSMEET ERA">
+                                <div class="ml-frame"><img src="Photo/thumbs/ml-03.webp" width="780" height="1040" alt="Mobile Legends 3" loading="lazy" decoding="async" draggable="false"><figcaption>CLASSMEET ERA</figcaption></div>
+                            </figure>
+                            <figure class="ml-card" data-full="Photo/fnny.jpeg" role="button" tabindex="-1" aria-label="Foto penuh (tahan): FANNY BUNTAU">
+                                <div class="ml-frame"><img src="Photo/thumbs/ml-04.webp" width="669" height="892" alt="Mobile Legends 4" loading="lazy" decoding="async" draggable="false"><figcaption>FANNY BUNTAU</figcaption></div>
+                            </figure>
+                        </div>
+
+                        <div class="ml-meta">
+                            <div class="ml-now" aria-live="polite">
+                                <span class="ml-num">01</span><span class="ml-total">/ 04</span>
+                                <strong class="ml-title">IMO hanyalah angka</strong>
+                            </div>
+                            <div class="ml-ctrl">
+                                <button class="astro-arrow" id="ml-prev" type="button" aria-label="Foto sebelumnya">&#8592;</button>
+                                <div class="ml-dots" role="group" aria-label="Pilih foto">
+                                    <button class="ml-dot" type="button" aria-label="Foto 1"></button>
+                                    <button class="ml-dot" type="button" aria-label="Foto 2"></button>
+                                    <button class="ml-dot" type="button" aria-label="Foto 3"></button>
+                                    <button class="ml-dot" type="button" aria-label="Foto 4"></button>
+                                </div>
+                                <button class="astro-arrow" id="ml-next" type="button" aria-label="Foto berikutnya">&#8594;</button>
+                            </div>
+                            <p class="astro-hint">Tap kartu untuk ganti foto · tahan untuk lihat foto penuh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
 
         <div class="gi-divider" aria-hidden="true"><span class="gi-line"></span><svg class="gi-emblem" viewBox="0 0 120 40"><use href="#gi-center"/></svg><span class="gi-line flip"></span><span class="gi-label">IV · Portfolio</span></div>
@@ -359,7 +368,7 @@
                         <!-- PENGHARGAAN TINGKAT KOTA -->
                         <article class="portfolio-card achievement-card" data-aos="fade-up">
                             <div class="achievement-image">
-                                <img src="Photo/WhatsApp Image 2026-10-26 at 12.36.44.jpeg"
+                                <img src="Photo/web/achievement-city.webp" width="1600" height="1067"
                                     alt="Penghargaan mengetik 10 jari tingkat kota"
                                     loading="lazy" decoding="async">
                                 <span class="achievement-level">CITY LEVEL</span>
@@ -376,7 +385,7 @@
                         <!-- PENGHARGAAN TINGKAT NASIONAL -->
                         <article class="portfolio-card achievement-card" data-aos="fade-up" data-aos-delay="150">
                             <div class="achievement-image">
-                                <img src="Photo/WhatsApp Image 2026-10-26 at 12.36.43.jpeg"
+                                <img src="Photo/web/achievement-national.webp" width="1156" height="819"
                                     alt="Penghargaan mengetik 10 jari tingkat nasional"
                                     loading="lazy" decoding="async">
                                 <span class="achievement-level">NATIONAL LEVEL</span>
@@ -393,7 +402,7 @@
                         <!-- PRESTASI CLASSMEET -->
                         <article class="portfolio-card achievement-card" data-aos="fade-up" data-aos-delay="300">
                             <div class="achievement-image">
-                                <img src="Photo/classmeet.jpeg"
+                                <img src="Photo/web/classmeet.webp" width="780" height="1040"
                                     alt="Prestasi juara classmeet"
                                     class="classmeet-photo"
                                     loading="lazy" decoding="async"
@@ -698,19 +707,20 @@
     <span>RANGKUMAN PARTISI</span>
 </a>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
 
     <!-- SUPABASE -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=21"></script>
-    <script src="theme.js?v=21" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="script.js?v=22" defer></script>
+    <script src="theme.js?v=22" defer></script>
     <script src="music.js?v=21" defer></script>
-    <script src="fx.js?v=21" defer></script>
-    <script src="sfx.js?v=21" defer></script>
+    <script src="fx.js?v=22" defer></script>
+    <script src="sfx.js?v=22" defer></script>
     <script src="secret-core.js?v=21" defer></script>
     <script src="secret-data.js?v=21" defer></script>
     <script src="secret.js?v=21" defer></script>
     <script src="blackhole.js?v=21" defer></script>
     <script src="celestial.js?v=21" defer></script>
+    <script src="gallery.js?v=23" defer></script>
 </body>
 </html>

@@ -126,7 +126,6 @@ body::before {
 }
 
 
-
 /* ===== LIQUID GLASS NAVBAR ===== */
 
 .navbar {
@@ -274,7 +273,6 @@ body::before {
         transition: none;
     }
 }
-
 
 
 /* HOME */
@@ -1272,75 +1270,11 @@ body::before {
     gap: 16px;
 }
 
-.gallery-photo {
-    position: relative;
-    display: block;
-    min-width: 0;
-    height: 235px;
-    overflow: hidden;
-    border: 1px solid #00ffd52b;
-    border-radius: 14px;
-    background: #101010;
-    text-decoration: none;
-    isolation: isolate;
-}
-
-.gallery-photo:first-child {
-    height: 270px;
-}
-
-.gallery-photo img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform .55s ease, filter .4s ease;
-}
-
-.photo-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 9px;
-    color: white;
-    font-size: 13px;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, .8),
-        rgba(0, 0, 0, .05) 75%
-    );
-    opacity: 0;
-    transition: opacity .35s ease;
-}
-
-.gallery-photo:hover {
-    border-color: var(--cyan);
-    box-shadow: 0 0 22px #00ffd51c;
-}
-
-.gallery-photo:hover img {
-    transform: scale(1.07);
-    filter: brightness(.7);
-}
-
-.gallery-photo:hover .photo-overlay {
-    opacity: 1;
-}
 
 .ml-category {
     margin-top: 65px;
 }
 
-.ml-gallery .gallery-photo {
-    border-color: #a58aff35;
-}
-
-.ml-gallery .gallery-photo:hover {
-    border-color: #a58aff;
-    box-shadow: 0 0 22px #a58aff20;
-}
 
 .ml-category .gallery-index,
 .ml-category .gallery-heading h3 i,
@@ -1469,15 +1403,9 @@ body::before {
         gap: 10px;
     }
 
-    .gallery-photo,
-    .gallery-photo:first-child {
-        height: 170px;
-    }
+    
 
-    .gallery-photo:first-child {
-        grid-column: 1 / -1;
-        height: 230px;
-    }
+    
 
     .ml-category {
         margin-top: 48px;
@@ -1491,10 +1419,7 @@ body::before {
         padding: 22px;
     }
 
-    .photo-overlay {
-        opacity: 1;
-        font-size: 11px;
-    }
+    
 }
 
 @media (max-width: 380px) {
@@ -1503,23 +1428,14 @@ body::before {
         gap: 12px;
     }
 
-    .gallery-photo,
-    .gallery-photo:first-child {
-        height: 150px;
-    }
+    
 
-    .gallery-photo:first-child {
-        height: 200px;
-    }
+    
 }
 
 
 /* ASTROPHOTOGRAPHY HORIZONTAL GALLERY */
-.astro-gallery {
-    width: 100%;
-    margin-top: 35px;
-    overflow: hidden;
-}
+
 
 .astro-gallery-header {
     display: flex;
@@ -1568,63 +1484,6 @@ body::before {
     box-shadow: 0 0 18px #00ffd566;
 }
 
-.astro-track {
-    display: flex;
-    gap: 18px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 5px 2px 18px;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: var(--cyan) #1b1b1b;
-}
-
-.astro-card {
-    position: relative;
-    flex: 0 0 280px;
-    height: 350px;
-    overflow: hidden;
-    border: 1px solid #00ffd533;
-    border-radius: 14px;
-    background: #101010;
-    scroll-snap-align: start;
-    transition: border-color .3s ease;
-}
-
-.astro-card:hover {
-    border-color: var(--cyan);
-}
-
-.astro-card img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform .5s ease;
-}
-
-.astro-card:hover img {
-    transform: scale(1.06);
-}
-
-.astro-card::after {
-    content: "";
-    position: absolute;
-    inset: 45% 0 0;
-    background: linear-gradient(transparent, #000c);
-    pointer-events: none;
-}
-
-.astro-card span {
-    position: absolute;
-    z-index: 1;
-    bottom: 17px;
-    left: 17px;
-    color: white;
-    font-size: 10px;
-    letter-spacing: 2px;
-}
 
 .astro-hint {
     color: #777;
@@ -1647,16 +1506,10 @@ body::before {
         height: 36px;
     }
 
-    .astro-card {
-        flex-basis: 78%;
-        height: 300px;
-    }
+    
 
-    .astro-track {
-        gap: 13px;
-    }
+    
 }
-
 
 
 /* ===== GUIDEFs ΓÇö NEON PURPLE MLBB THEME ===== */
@@ -1883,17 +1736,7 @@ h6 {
 }
 
 /* GALLERY */
-.gallery-photo,
-.astro-card {
-    background: #100a1c;
-    border-color: rgba(168,85,247,.3);
-}
 
-.gallery-photo:hover,
-.astro-card:hover {
-    border-color: var(--t-accent);
-    box-shadow: 0 0 22px rgba(168,85,247,.2);
-}
 
 .gallery-heading h3 i,
 .astro-gallery-header h3 span {
@@ -1919,9 +1762,6 @@ h6 {
     box-shadow: 0 0 18px rgba(168,85,247,.6);
 }
 
-.astro-track {
-    scrollbar-color: var(--t-accent2) #1b1028;
-}
 
 .astro-hint,
 .contact-footer {
@@ -2167,7 +2007,6 @@ h6 {
 }
 
 
-
 /* PASTIKAN IKON MENGIKUTI WARNA LINK */
 .social-icons a.ig:hover i,
 .social-icons a.tt:hover i,
@@ -2386,8 +2225,6 @@ h6 {
 }
 
 .hobby-image img,
-.gallery-photo img,
-.astro-card img,
 .img-box img,
 .about-img img {
     cursor: zoom-in;
@@ -2453,7 +2290,6 @@ h6 {
 }
 
 
-
 /* ===== PURPLE CURSOR PARTICLE TRAIL ===== */
 .cursor-particle {
     position: fixed;
@@ -2489,7 +2325,6 @@ h6 {
         scale: 0.1;
     }
 }
-
 
 
 /* ===== GUIDEFs MUSIC PLAYER : TOP RIGHT ===== */
@@ -3441,7 +3276,6 @@ h6 {
         display: none;
     }
 }
-
 
 
 /* ===== iOS 26 LIQUID GLASS - PARTISI HINT ===== */

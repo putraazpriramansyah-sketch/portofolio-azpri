@@ -64,7 +64,7 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.textAlign = 'start';
   }
   function frame(now) {
-    raf = requestAnimationFrame(frame); if (now - last < (mob.matches ? 33 : 20)) return;
+    raf = requestAnimationFrame(frame); if (now - last < (mob.matches ? 33 : 20) * (root.classList.contains('gf-lb-open') ? 4 : root.classList.contains('gf-pin-on') ? 1.6 : 1)) return;   // lightbox / pinned galeri aktif -> latar lebih hemat
     const dt = Math.min(.06, (now - last) / 1000); last = now; ctx.clearRect(0, 0, W, H);
     const sc = scrollY - sy0; sy0 = scrollY; const px = (mx - W / 2) / W, py = (my - H / 2) / H;
     for (const s of S) { s.x += s.dx * dt * 6; if (s.x < -40) s.x = W + 40; if (s.x > W + 40) s.x = -40; ctx.globalAlpha = Math.min(1, s.a * 2.4); ctx.drawImage(sprite('214,228,255'), s.x - s.r * 2.2, s.y - s.r * 2.2, s.r * 4.4, s.r * 4.4); ctx.globalAlpha = 1; }

@@ -262,7 +262,9 @@
   function frame(t) {
     raf = 0; if (document.hidden) return;
     const night = isNight(), anim = night && !reduced.matches;
-    if (anim && t - lastFrame < (isSmall() ? 66 : 40)) { raf = requestAnimationFrame(frame); return; }
+    const settled = Math.abs(target - sp) < .0008;   // scroll sudah berhenti -> langit cukup digambar lebih jarang
+    const slow = root.classList.contains('gf-lb-open') ? 4 : (root.classList.contains('gf-pin-on') ? 1.5 : 1) * (settled ? 1.6 : 1);   // lightbox terbuka / pinned aktif -> lebih hemat
+    if (anim && t - lastFrame < (isSmall() ? 66 : 40) * slow) { raf = requestAnimationFrame(frame); return; }
     lastFrame = t;
     const d = target - sp; sp += d * (reduced.matches ? 1 : .09); if (Math.abs(d) < .0003) sp = target;
     if (night) { if (drawNight) drawNight(t); } else parallax();

@@ -1,0 +1,489 @@
+/* =====================================================================
+   GuideFs gallery.css v14  (dimuat SETELAH theme.css)
+   Galeri foto interaktif:
+   - .ap   : Astrophotography = PINNED section + horizontal scroll + parallax  (digerakkan gallery.js)
+   - .ml-* : Mobile Legends   = carousel geser ala coverflow (native scroll-snap, ringan di HP)
+   - .gf-lb: lightbox galeri (swipe / panah / Esc)
+   Prinsip performa: animasi hanya transform + opacity, will-change cuma saat section terlihat,
+   tanpa backdrop-filter di kartu, gambar thumbnail WebP (Photo/thumbs).
+   Tanpa JS / prefers-reduced-motion / layar pendek => .ap otomatis jadi carousel scroll-snap biasa.
+   ===================================================================== */
+
+/* sticky aman di iOS/Safari: body tidak jadi scroll-container */
+body { overflow-x: hidden; overflow-x: clip; }
+
+/* ---------- Section Interests: blok biasa (bukan flex-center) supaya stage pinned bisa full-bleed ---------- */
+.hobbies {
+    --gx: max(8%, calc((100% - 1200px) / 2));
+    --gxv: max(8vw, calc((100vw - 1200px) / 2));     /* sama dengan --gx tapi dalam vw (aman dipakai di elemen bersarang) */
+    display: block;
+    min-height: 0;
+    padding: 120px 0 96px;
+}
+.hobbies > .section-container {
+    max-width: none;
+    padding-inline: var(--gx);
+}
+@media (max-width: 768px) {
+    .hobbies { --gx: 6%; --gxv: 6vw; padding: 104px 0 72px; }
+}
+
+/* =====================================================================
+   1) ASTROPHOTOGRAPHY  (.ap)
+   ===================================================================== */
+.ap {
+    --ap-fade: .55;            /* redup kartu di tepi layar (dibaca gallery.js) */
+    position: relative;
+    margin-top: clamp(40px, 6vw, 72px);
+}
+html[data-theme="light"] .ap { --ap-fade: .2; }   /* foto gelap di langit siang: jangan terlalu pudar */
+.ap-stage {
+    position: relative;
+    overflow: hidden;
+    overflow: clip;            /* clip = tidak bisa di-scroll sama sekali (fokus keyboard pun tidak menggeser) */
+    padding-bottom: 8px;
+}
+
+/* header (pakai gaya .astro-gallery-header lama dari style.css/theme.css) */
+.ap-head {
+    position: relative;
+    z-index: 3;
+    padding-inline: var(--gx);
+    margin-bottom: clamp(14px, 2.4vw, 26px);
+}
+.astro-controls { align-items: center; }
+.ap-count {
+    font: 600 .78rem/1 "Orbitron", sans-serif;
+    letter-spacing: .18em;
+    color: var(--t-muted);
+    margin-right: 6px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.ap-count b { color: var(--t-head); font-size: 1.15rem; font-weight: 700; }
+.ap-count i { font-style: normal; margin: 0 .35em; opacity: .55; }
+
+/* kata raksasa di belakang: bergerak lebih lambat dari foto = parallax kedalaman */
+.ap-bgword {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    left: 3vw;
+    top: 52%;
+    margin-top: -.5em;
+    font: 900 clamp(170px, 34vw, 560px)/1 "Orbitron", sans-serif;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--t-accent) 28%, transparent);
+    opacity: .6;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ap.is-pinned .ap-bgword { display: block; }
+
+/* rail = jalur foto */
+.ap-rail {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 34px);
+    padding: 6px var(--gx) 22px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.ap-rail::-webkit-scrollbar { display: none; }
+
+.ap-card {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0;
+    height: clamp(300px, 54vh, 520px);
+    aspect-ratio: var(--ar);
+    max-width: 86vw;
+    scroll-snap-align: center;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* bingkai foto (tempat transform parallax/3D) */
+.ap-frame,
+.ml-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #05070d;
+    border: 1px solid color-mix(in srgb, var(--gi, var(--t-accent)) 24%, transparent);
+    box-shadow: 0 28px 54px -30px rgba(0, 0, 0, .8);
+    transform-origin: 50% 55%;
+    transition: border-color .35s ease, box-shadow .5s ease;
+}
+.ap-frame::after,
+.ml-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(2, 4, 12, .78), rgba(2, 4, 12, 0) 42%);
+}
+.ap-frame img {
+    position: absolute;
+    top: 0;
+    left: -9%;                 /* overscan 9% kiri-kanan -> ruang geser parallax */
+    width: 118%;
+    height: 100%;
+    max-width: none;
+    display: block;
+    object-fit: cover;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ap-frame figcaption,
+.ml-frame figcaption {
+    position: absolute;
+    z-index: 2;
+    left: 14px;
+    bottom: 14px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font: 500 .62rem/1 "Poppins", sans-serif;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #f2f5ff;
+    background: rgba(6, 9, 20, .58);
+    border: 1px solid rgba(255, 255, 255, .16);
+    pointer-events: none;
+}
+@media (hover: hover) {
+    .ap-card:hover .ap-frame,
+    .ml-card:hover .ml-frame {
+        border-color: var(--t-accent);
+        box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .85), 0 0 34px -10px color-mix(in srgb, var(--t-accent) 55%, transparent);
+    }
+}
+.ap-card:focus-visible,
+.ml-card:focus-visible { outline: none; }
+.ap-card:focus-visible .ap-frame,
+.ml-card:focus-visible .ml-frame { outline: 2px solid var(--t-accent); outline-offset: 3px; }
+
+/* progres + petunjuk */
+.ap-foot {
+    position: relative;
+    z-index: 3;
+    padding: 14px var(--gx) 0;
+}
+.ap-bar {
+    display: none;
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--t-accent) 18%, transparent);
+}
+.ap-bar i {
+    display: block;
+    height: 100%;
+    background: var(--t-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+.ap-foot .astro-hint { margin-top: 10px; }
+.hint-pin { display: none; }
+
+/* ---------- MODE PINNED (diaktifkan gallery.js lewat class .is-pinned) ---------- */
+.ap.is-pinned .ap-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;            /* svh = stabil, tidak loncat saat address-bar HP naik-turun */
+    display: flex;
+    flex-direction: column;
+    padding-top: 90px;
+    padding-top: clamp(76px, 11svh, 104px);
+    padding-bottom: 0;
+}
+.ap.is-pinned .ap-rail {
+    flex: 1 1 0;
+    min-height: 0;
+    width: max-content;
+    min-width: 100%;
+    align-self: flex-start;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding-block: 0;
+}
+.ap.is-pinned .ap-card {
+    height: min(80%, 640px);
+    scroll-snap-align: none;
+}
+/* zig-zag halus: kartu genap sedikit turun, ganjil sedikit naik */
+.ap.is-pinned .ap-card:nth-child(even) { margin-top: clamp(14px, 6svh, 64px); }
+.ap.is-pinned .ap-card:nth-child(odd)  { margin-bottom: clamp(14px, 6svh, 64px); }
+.ap.is-pinned .ap-foot {
+    padding-bottom: 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.ap.is-pinned .ap-bar { display: block; }
+.ap.is-pinned .hint-pin { display: inline; }
+.ap.is-pinned .hint-swipe { display: none; }
+
+/* will-change HANYA saat section terlihat (hemat memori GPU di HP) */
+.ap.is-pinned.on .ap-rail,
+.ap.is-pinned.on .ap-frame,
+.ap.is-pinned.on .ap-frame img,
+.ap.is-pinned.on .ap-card,
+.ap.is-pinned.on .ap-bgword { will-change: transform; }
+.ap.is-pinned.on .ap-card { will-change: opacity; }
+
+@media (max-width: 768px) {
+    .ap-card { max-width: 78vw; height: clamp(280px, 50vh, 460px); }
+    .ap.is-pinned .ap-card { max-width: 78vw; }
+    .ap-frame, .ml-frame { border-radius: 16px; }
+    .ap-count { display: none; }          /* ruang header di HP sempit; progres bar cukup */
+    /* di HP navbar menempel di bawah layar (fixed bottom) -> sisakan ruang supaya progres bar & hint tidak tertutup */
+    .ap.is-pinned .ap-stage { padding-bottom: 84px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .ap.is-pinned .ap-foot { padding-bottom: 6px; }
+    .ap.is-pinned .ap-card:nth-child(even) { margin-top: clamp(10px, 4svh, 40px); }
+    .ap.is-pinned .ap-card:nth-child(odd)  { margin-bottom: clamp(10px, 4svh, 40px); }
+}
+
+/* =====================================================================
+   2) MOBILE LEGENDS  (.ml-*)  — tumpukan kartu 3:4 (seret / swipe)
+   Kartu teratas bisa diseret ke samping: terlempar lalu masuk ke belakang tumpukan.
+   Tap kartu teratas = perbesar (lightbox, foto asli tidak ter-crop). Tap kartu belakang = bawa ke depan.
+   ===================================================================== */
+.ml-wrap { margin-top: clamp(64px, 9vw, 120px); }
+
+.ml-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "head deck" "meta deck";
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(28px, 6vw, 96px);
+}
+.ml-head { grid-area: head; align-self: end; margin-bottom: clamp(14px, 2.4vw, 26px); }
+.ml-meta { grid-area: meta; align-self: start; }
+
+.ml-deck {
+    grid-area: deck;
+    justify-self: center;
+    position: relative;
+    width: 300px;
+    width: clamp(260px, 30vw, 400px);
+    aspect-ratio: 3 / 4;
+    margin-block: 26px 34px;
+    touch-action: pan-y;          /* scroll vertikal tetap milik halaman; geser horizontal milik kartu */
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+}
+.ml-deck::before {               /* cahaya lembut di belakang tumpukan (gradient statis, murah) */
+    content: "";
+    position: absolute;
+    inset: -22%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--t-accent) 26%, transparent), transparent 72%);
+}
+.ml-deck:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 10px; border-radius: 24px; }
+
+.ml-card {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    transform-origin: 50% 90%;
+    cursor: pointer;
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.ml-card.is-top { cursor: pointer; }
+.ml-deck { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ml-card .ml-frame { transition: transform .42s cubic-bezier(.22, 1, .36, 1); }
+.ml-deck.holding:not(.dragging) .ml-card.is-top .ml-frame { transform: scale(.965); }   /* umpan balik saat kartu ditahan */
+.ml-deck.dragging .ml-card { transition: none; }
+.ml-deck.dragging .ml-card.is-top { cursor: grabbing; }
+.ml-card::after {                 /* kartu lebih dalam = lebih gelap */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background: #02040c;
+    opacity: calc(var(--d, 0) * .2);
+    pointer-events: none;
+    transition: opacity .5s ease;
+}
+.ml-frame { border-radius: 22px; }
+.ml-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+.ml-frame figcaption {            /* teks tetap ada untuk lightbox & pembaca layar, tampilannya ada di panel info */
+    left: auto; bottom: auto;
+    width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; opacity: 0;
+    clip-path: inset(50%);
+}
+.ml-card.wiggle { animation: mlWiggle 1.1s cubic-bezier(.34, 1.3, .64, 1) .15s 1; }
+@keyframes mlWiggle {
+    0%   { transform: translate3d(0, 0, 0) rotate(0); }
+    35%  { transform: translate3d(28px, 0, 0) rotate(3.5deg); }
+    70%  { transform: translate3d(-9px, 0, 0) rotate(-1deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(0); }
+}
+.ml-wrap.on .ml-card { will-change: transform; }
+
+/* panel info */
+.ml-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
+.ml-num {
+    font: 900 clamp(3.4rem, 8vw, 6rem)/1 "Orbitron", sans-serif;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--t-accent);
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+}
+.ml-total { font: 600 .9rem/1 "Orbitron", sans-serif; letter-spacing: .2em; color: var(--t-muted); }
+.ml-title {
+    flex-basis: 100%;
+    margin-top: 12px;
+    font: 600 .9rem/1.35 "Poppins", sans-serif;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--t-head);
+}
+.ml-now.swap .ml-num,
+.ml-now.swap .ml-title { animation: mlSwap .5s cubic-bezier(.22, 1, .36, 1); }
+@keyframes mlSwap { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+
+.ml-ctrl { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+.ml-dots { display: flex; align-items: center; gap: 8px; }
+.ml-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--t-muted) 55%, transparent);
+    cursor: pointer;
+    transition: width .35s cubic-bezier(.22, 1, .36, 1), background .3s ease;
+}
+.ml-dot::after { content: ""; position: absolute; inset: -12px -4px; }   /* area sentuh lebih besar */
+.ml-dot[aria-current="true"] { width: 26px; background: var(--t-accent); }
+.ml-dot:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 3px; }
+.ml-meta .astro-hint { margin-top: 16px; text-align: left; }
+
+@media (max-width: 820px) {
+    .ml-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "head" "deck" "meta";
+        row-gap: 0;
+    }
+    .ml-head { align-self: start; }
+    .ml-deck { width: 74vw; max-width: 340px; margin-block: 14px 30px; }
+    .ml-meta { text-align: center; }
+    .ml-now { justify-content: center; }
+    .ml-ctrl { justify-content: center; }
+    .ml-meta .astro-hint { text-align: center; }
+}
+
+/* =====================================================================
+   3) LIGHTBOX GALERI
+   ===================================================================== */
+.gf-lb {
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+    display: grid;
+    place-items: center;
+    background: rgba(3, 5, 12, .985);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+    touch-action: none;
+    overscroll-behavior: contain;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.gf-lb.open { opacity: 1; visibility: visible; }
+.gf-lb figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    max-width: 100vw;
+}
+.gf-lb img {
+    display: block;
+    max-width: 92vw;
+    max-height: 80vh;
+    max-height: 80svh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .55);
+    transition: opacity .22s ease, transform .35s cubic-bezier(.32, .72, 0, 1);
+    -webkit-user-drag: none;
+}
+.gf-lb img.out { opacity: 0; transform: scale(.96); }
+.gf-lb figcaption {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    color: #e8ecff;
+    font: 500 .7rem/1 "Poppins", sans-serif;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+.gf-lb-count { opacity: .6; font-variant-numeric: tabular-nums; }
+.gf-lb-btn {
+    position: absolute;
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(10, 14, 28, .55);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background .25s ease, border-color .25s ease;
+}
+.gf-lb-btn:active { transform: scale(.9); }
+@media (hover: hover) {
+    .gf-lb-btn:hover { background: rgba(255, 255, 255, .16); border-color: var(--t-accent, #fff); }
+}
+.gf-lb-btn:focus-visible { outline: 2px solid var(--t-accent, #fff); outline-offset: 2px; }
+.gf-lb-close { top: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); font-size: 1.7rem; }
+.gf-lb-prev  { left: 14px; top: 50%; margin-top: -23px; }
+.gf-lb-next  { right: 14px; top: 50%; margin-top: -23px; }
+@media (max-width: 768px) {
+    .gf-lb-prev, .gf-lb-next { top: auto; bottom: 22px; bottom: max(22px, env(safe-area-inset-bottom)); margin-top: 0; }
+    .gf-lb-prev { left: 22px; }
+    .gf-lb-next { right: 22px; }
+    .gf-lb img { max-height: 72vh; max-height: 72svh; }
+}
+
+/* ---------- Aksesibilitas / hemat daya ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .ap-frame, .ml-frame, .gf-lb, .gf-lb img, .ml-card { transition-duration: .01ms !important; }
+    .ml-card.wiggle { animation: none; }
+}

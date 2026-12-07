@@ -148,48 +148,7 @@ if (contactYear) {
 }
 
 
-/* ASTRO GALLERY CONTROLS */
-const astroTrack = document.querySelector("#astro-track");
-const astroPrev = document.querySelector("#astro-prev");
-const astroNext = document.querySelector("#astro-next");
-
-if (astroTrack && astroPrev && astroNext) {
-    astroNext.addEventListener("click", () => {
-        astroTrack.scrollBy({
-            left: astroTrack.clientWidth * 0.75,
-            behavior: "smooth"
-        });
-    });
-
-    astroPrev.addEventListener("click", () => {
-        astroTrack.scrollBy({
-            left: -astroTrack.clientWidth * 0.75,
-            behavior: "smooth"
-        });
-    });
-}
-
-
-/* MOBILE LEGENDS GALLERY CONTROLS */
-const mlTrack = document.querySelector("#ml-track");
-const mlPrev = document.querySelector("#ml-prev");
-const mlNext = document.querySelector("#ml-next");
-
-if (mlTrack && mlPrev && mlNext) {
-    mlNext.addEventListener("click", () => {
-        mlTrack.scrollBy({
-            left: mlTrack.clientWidth * 0.75,
-            behavior: "smooth"
-        });
-    });
-
-    mlPrev.addEventListener("click", () => {
-        mlTrack.scrollBy({
-            left: -mlTrack.clientWidth * 0.75,
-            behavior: "smooth"
-        });
-    });
-}
+/* Galeri astro (pinned + horizontal scroll) & Mobile Legends (tumpukan kartu) + lightbox galeri: lihat gallery.js */
 
 
 /* =========================================
@@ -320,7 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", (event) => {
         const photo = event.target.closest(
-            ".portfolio-grid img, .achievement-image img, .portfolio-grid img, .astro-card img"
+            ".portfolio-grid img, .achievement-image img"
         );
 
         if (!photo || lightbox.contains(event.target)) return;
